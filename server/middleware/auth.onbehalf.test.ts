@@ -55,7 +55,7 @@ async function ids() {
     where: { email: 'admin@seerr.dev' },
   });
   const friend = await users.findOneOrFail({
-    where: { email: 'friend@seerr.dev' },
+    where: { email: 'demo@seerr.dev' },
   });
   return { admin: admin.id, friend: friend.id };
 }
