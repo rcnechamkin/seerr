@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { after, afterEach, before, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it, mock } from 'node:test';
 
 import {
   MediaRequestStatus,
@@ -16,6 +16,10 @@ import { setupTestDb } from '@server/test/db';
 import type { Express } from 'express';
 import express from 'express';
 import request from 'supertest';
+
+// Saving a pending request notifies, which looks the title up on TMDB; the
+// suite's network guard refuses that, so stub it as upstream's tests do.
+mock.method(MediaRequest, 'sendNotification', async () => undefined);
 
 const KEY = 'k'.repeat(40);
 let app: Express;
