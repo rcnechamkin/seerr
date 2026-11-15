@@ -41,7 +41,11 @@ jobs:
       - name: Unit tests
         env:
           CI: true
-        run: pnpm test
+        # server/test/index.mts never sets a failing exit code, so a failed test would leave this step
+        # green: read the runner's own summary line and refuse anything but "fail 0".
+        run: |
+          pnpm test 2>&1 | tee test.log
+          grep -Eq '^ℹ fail 0$' test.log || { echo "::error::unit tests failed"; exit 1; }
 
   image:
     name: Build & push image
