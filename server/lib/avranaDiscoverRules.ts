@@ -21,6 +21,7 @@ const HOME_REGION = 'US';
 const HOME_RELEASE_TYPES = [4, 5];
 const HOME_RELEASE_AGE_DAYS = 365;
 const CHECK_CONCURRENCY = 6;
+const COMING_SOON_DAYS = 60;
 
 // Loose on purpose: Seerr's mapped results differ by type (movie, tv, person, collection).
 type ResultLike = {
@@ -47,6 +48,19 @@ export function avranaRulesActive(req: Request): boolean {
     req.header('X-Api-Key') === undefined &&
     req.header('X-API-User') === undefined
   );
+}
+
+/** The "coming soon" window: a US digital release from today to COMING_SOON_DAYS ahead (as Core). */
+export function avranaHomeWindow(now = new Date()): {
+  releaseDateGte: string;
+  releaseDateLte: string;
+} {
+  return {
+    releaseDateGte: homeDay(now),
+    releaseDateLte: new Date(now.getTime() + COMING_SOON_DAYS * 86400 * 1000)
+      .toISOString()
+      .slice(0, 10),
+  };
 }
 
 /** Today in the US home region's calendar (UTC minus 12 h, as Core's HomeDay). */

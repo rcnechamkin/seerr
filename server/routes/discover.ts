@@ -13,7 +13,11 @@ import type {
   GenreSliderItem,
   WatchlistResponse,
 } from '@server/interfaces/api/discoverInterfaces';
-import { avranaDiscoverRules } from '@server/lib/avranaDiscoverRules';
+import {
+  avranaDiscoverRules,
+  avranaHomeWindow,
+  avranaRulesActive,
+} from '@server/lib/avranaDiscoverRules';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { mapProductionCompany } from '@server/models/Movie';
@@ -390,11 +394,23 @@ discoverRoutes.get('/movies/upcoming', async (req, res, next) => {
     .split('T')[0];
 
   try {
-    const data = await tmdb.getDiscoverMovies({
-      page: Number(req.query.page),
-      language: (req.query.language as string) ?? req.locale,
-      primaryReleaseDateGte: date,
-    });
+    // Avrana: with the house rules on, "upcoming" means a US digital release in the next 60 days (as Core's
+    // Coming Soon), not a cinema date.
+    const data = avranaRulesActive(req)
+      ? await tmdb.getDiscoverMovies({
+          page: Number(req.query.page),
+          language: (req.query.language as string) ?? req.locale,
+          sortBy: 'popularity.desc',
+          originalLanguage: 'en',
+          releaseType: '4',
+          releaseRegion: 'US',
+          ...avranaHomeWindow(),
+        })
+      : await tmdb.getDiscoverMovies({
+          page: Number(req.query.page),
+          language: (req.query.language as string) ?? req.locale,
+          primaryReleaseDateGte: date,
+        });
 
     const media = await Media.getRelatedMedia(
       req.user,

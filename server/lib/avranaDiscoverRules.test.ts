@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import TheMovieDb from '@server/api/themoviedb';
 import {
   avranaDiscoverRules,
+  avranaHomeWindow,
   avranaRulesDeps,
 } from '@server/lib/avranaDiscoverRules';
 import type { Request } from 'express';
@@ -137,5 +138,15 @@ describe('avranaDiscoverRules', () => {
       show(13, { firstAirDate: day(30) }),
     ]);
     assert.equal(upcoming.length, 1);
+  });
+});
+
+describe('avranaHomeWindow', () => {
+  it('spans today to 60 days ahead', () => {
+    const now = new Date('2026-12-12T20:00:00Z');
+    assert.deepEqual(avranaHomeWindow(now), {
+      releaseDateGte: '2026-12-12',
+      releaseDateLte: '2027-02-10',
+    });
   });
 });

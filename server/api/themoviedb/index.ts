@@ -111,6 +111,9 @@ interface DiscoverMovieOptions {
   certificationCountry?: string;
   releaseType?: string;
   releaseRegion?: string;
+  // Avrana fork: a release_date window (with releaseType, e.g. a digital release in the next 60 days)
+  releaseDateGte?: string;
+  releaseDateLte?: string;
 }
 
 interface DiscoverTvOptions {
@@ -706,6 +709,8 @@ class TheMovieDb extends ExternalAPI implements TvShowProvider {
     certificationCountry,
     releaseType,
     releaseRegion,
+    releaseDateGte,
+    releaseDateLte,
   }: DiscoverMovieOptions = {}): Promise<TmdbSearchMovieResponse> => {
     try {
       const defaultFutureDate = new Date(
@@ -737,9 +742,12 @@ class TheMovieDb extends ExternalAPI implements TvShowProvider {
           // Avrana fork: only titles with a release of this type in the region, dated today or earlier
           // (e.g. 4|5 = already out digitally or on disc, not still only in cinemas).
           with_release_type: releaseType,
-          'release_date.lte': releaseType
-            ? new Date().toISOString().split('T')[0]
-            : undefined,
+          'release_date.gte': releaseDateGte,
+          'release_date.lte': releaseDateLte
+            ? releaseDateLte
+            : releaseType
+              ? new Date().toISOString().split('T')[0]
+              : undefined,
           // Set our release date values, but check if one is set and not the other,
           // so we can force a past date or a future date. TMDB Requires both values if one is set!
           'primary_release_date.gte':
